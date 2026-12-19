@@ -4,30 +4,52 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>CatStrike 2 — Sandstone</title>
+<title>CatStrike 2</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#11151b;color:white;font-family:Arial;overflow:hidden;touch-action:none}
+body{margin:0;background:#11151b;color:white;font-family:Arial;overflow:hidden}
 #game{position:fixed;inset:0}
 canvas{display:block}
-#panel{position:fixed;z-index:3;top:12px;left:12px;width:210px;background:#171e28ee;border:1px solid #414c58;border-radius:9px;padding:12px}
-h2{font-size:17px;color:#a4dc72;margin:0 0 12px}
-.info{font-size:12px;color:#b9c2ce;margin:8px 0}
-button{width:100%;padding:10px;margin-top:6px;border:0;border-radius:6px;background:#a4dc72;font-weight:bold;cursor:pointer}
+#panel{
+ position:fixed;z-index:5;top:10px;left:10px;width:205px;
+ background:#171e28ee;border:1px solid #414c58;
+ border-radius:9px;padding:11px
+}
+h2{font-size:16px;color:#a4dc72;margin:0 0 10px}
+.info{font-size:12px;color:#c1cad4;margin:7px 0}
+button{
+ width:100%;padding:10px;margin-top:5px;border:0;
+ border-radius:6px;background:#a4dc72;font-weight:bold
+}
 button.alt{background:#354151;color:white}
-#camera{position:fixed;z-index:3;right:12px;top:12px;width:210px;background:#171e28;border:1px solid #414c58;border-radius:9px;padding:8px}
-video{width:100%;display:block;transform:scaleX(-1);border-radius:5px;background:#080a0c}
-#status{font-size:11px;color:#a4dc72;padding:6px}
-#cross{position:fixed;z-index:2;top:50%;left:50%;width:9px;height:9px;border:1px solid white;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
-#help{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#171e28dd;padding:10px;border-radius:7px;font-size:12px;white-space:nowrap}
-#joystick{position:fixed;z-index:5;bottom:35px;left:25px;width:125px;height:125px;border-radius:50%;background:#ffffff22;border:2px solid #ffffff66;touch-action:none}
-#stick{position:absolute;width:48px;height:48px;border-radius:50%;background:#a4dc72;left:36px;top:36px;pointer-events:none}
+#camera{
+ position:fixed;z-index:4;right:10px;top:10px;
+ width:210px;background:#171e28;border:1px solid #414c58;
+ border-radius:9px;padding:7px
+}
+#camwrap{position:relative;width:100%}
+video{width:100%;display:block;transform:scaleX(-1);border-radius:5px}
+#overlay{
+ position:absolute;inset:0;width:100%;height:100%;
+ transform:scaleX(-1);pointer-events:none
+}
+#status{font-size:11px;color:#a4dc72;padding:5px}
+#cross{
+ position:fixed;z-index:2;top:50%;left:50%;width:9px;height:9px;
+ border:1px solid white;border-radius:50%;
+ transform:translate(-50%,-50%);pointer-events:none
+}
+#help{
+ position:fixed;bottom:12px;left:50%;transform:translateX(-50%);
+ background:#171e28dd;padding:10px;border-radius:7px;
+ font-size:12px;white-space:nowrap
+}
 @media(max-width:550px){
- #panel{width:155px;padding:8px;top:7px;left:7px}
- h2{font-size:14px}
+ #panel{width:155px;padding:7px;top:6px;left:6px}
+ h2{font-size:13px}
  .info{font-size:10px;margin:5px 0}
- button{padding:8px;font-size:11px}
- #camera{width:125px;right:7px;top:7px;padding:5px}
+ button{padding:8px;font-size:10px}
+ #camera{width:125px;right:6px;top:6px}
  #help{display:none}
 }
 </style>
@@ -40,35 +62,39 @@ video{width:100%;display:block;transform:scaleX(-1);border-radius:5px;background
 <div id="panel">
 <h2>🐈 CATSTRIKE 2</h2>
 <div class="info">Карта: SANDSTONE</div>
-<div class="info">Управление: <b id="mode">Клавиатура</b></div>
-<div class="info">Положение X: <b id="px">0</b></div>
-<div class="info">Положение Z: <b id="pz">0</b></div>
-<div class="info">Движение: <b id="motion">0%</b></div>
+<div class="info">Режим: <b id="mode">Голова кота</b></div>
+<div class="info">X: <b id="px">0</b></div>
+<div class="info">Z: <b id="pz">0</b></div>
+<div class="info">Распознавание: <b id="found">НЕТ</b></div>
 <button id="start">Включить камеру</button>
 <button class="alt" id="switchCamera">Сменить камеру</button>
-<button class="alt" id="calibrate">Калибровать фон</button>
-<button class="alt" id="switch">Управление котом: ВЫКЛ</button>
+<button class="alt" id="switchControl">Управление: ВКЛ</button>
 <div class="info" id="message">Ожидание запуска</div>
 </div>
 
 <div id="camera">
-<div class="info">КАМЕРА КОТА</div>
+<div class="info">РАСПОЗНАВАНИЕ КОТА</div>
+<div id="camwrap">
 <video id="video" autoplay muted playsinline></video>
-<div id="status">Не подключена</div>
+<canvas id="overlay"></canvas>
+</div>
+<div id="status">Камера выключена</div>
 </div>
 
-<div id="joystick"><div id="stick"></div></div>
-<div id="help">WASD — движение · Мышь — осмотр</div>
+<div id="help">Перемещай голову кота перед камерой</div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
 <script>
 const $=id=>document.getElementById(id);
+
+// THREE.JS
+
+const mobile=matchMedia("(max-width:700px)").matches;
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9eaaa8);
 scene.fog=new THREE.Fog(0x9eaaa8,35,90);
-
-const mobile=matchMedia("(max-width: 700px)").matches;
 
 const renderer=new THREE.WebGLRenderer({
  antialias:!mobile,
@@ -77,7 +103,7 @@ const renderer=new THREE.WebGLRenderer({
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.25:2));
 renderer.shadowMap.enabled=!mobile;
-$('game').appendChild(renderer.domElement);
+$("game").appendChild(renderer.domElement);
 
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,150);
 
@@ -86,12 +112,13 @@ scene.add(new THREE.HemisphereLight(0xffffff,0x62605a,2));
 const sun=new THREE.DirectionalLight(0xffe5c1,2.5);
 sun.position.set(-15,25,10);
 sun.castShadow=!mobile;
-sun.shadow.mapSize.set(1024,1024);
 scene.add(sun);
 
-const mat=color=>new THREE.MeshStandardMaterial({color});
-const wall=mat(0xb99b79),dark=mat(0x76634f);
-const ground=mat(0x77796e),road=mat(0x696d69);
+const mat=c=>new THREE.MeshStandardMaterial({color:c});
+const wall=mat(0xb99b79);
+const dark=mat(0x76634f);
+const ground=mat(0x77796e);
+const road=mat(0x696d69);
 
 function box(x,y,z,w,h,d,m){
  const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
@@ -99,12 +126,10 @@ function box(x,y,z,w,h,d,m){
  o.castShadow=!mobile;
  o.receiveShadow=!mobile;
  scene.add(o);
- return o;
 }
 
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(65,65),ground);
 floor.rotation.x=-Math.PI/2;
-floor.receiveShadow=!mobile;
 scene.add(floor);
 
 function path(x,z,w,d){
@@ -152,41 +177,37 @@ for(let x=-4;x<=4;x+=4){
    new THREE.CylinderGeometry(.65,.75,4,12),wall
   );
   p.position.set(x,2,z);
-  p.castShadow=!mobile;
   scene.add(p);
  }
 }
 
 for(let i=0;i<55;i++){
- const x=Math.sin(i*45)*27;
- const z=Math.cos(i*27)*27;
  const stone=new THREE.Mesh(
   new THREE.BoxGeometry(1,.35,1),dark
  );
- stone.position.set(x,.17,z);
+ stone.position.set(Math.sin(i*45)*27,.17,Math.cos(i*27)*27);
  scene.add(stone);
 }
 
 function marker(letter,x,z,color){
  const group=new THREE.Group();
  const pole=new THREE.Mesh(
-  new THREE.CylinderGeometry(.08,.08,3,8),
-  mat(0xffffff)
+  new THREE.CylinderGeometry(.08,.08,3,8),mat(0xffffff)
  );
  pole.position.y=1.5;
  group.add(pole);
 
- const c=document.createElement('canvas');
+ const c=document.createElement("canvas");
  c.width=128;c.height=128;
- const ctx=c.getContext('2d');
+ const ctx=c.getContext("2d");
  ctx.fillStyle=color;
  ctx.beginPath();
  ctx.arc(64,64,58,0,Math.PI*2);
  ctx.fill();
- ctx.fillStyle='white';
- ctx.font='bold 80px Arial';
- ctx.textAlign='center';
- ctx.textBaseline='middle';
+ ctx.fillStyle="white";
+ ctx.font="bold 80px Arial";
+ ctx.textAlign="center";
+ ctx.textBaseline="middle";
  ctx.fillText(letter,64,66);
 
  const sprite=new THREE.Sprite(
@@ -199,8 +220,10 @@ function marker(letter,x,z,color){
  scene.add(group);
 }
 
-marker('A',20,-19,'#c84d43');
-marker('B',20,19,'#d19a42');
+marker("A",20,-19,"#c84d43");
+marker("B",20,19,"#d19a42");
+
+// ИГРОВОЙ КОТ
 
 const cat=new THREE.Group();
 scene.add(cat);
@@ -211,7 +234,6 @@ const pink=mat(0xd98a91);
 function part(g,m,x,y,z){
  const o=new THREE.Mesh(g,m);
  o.position.set(x,y,z);
- o.castShadow=!mobile;
  cat.add(o);
  return o;
 }
@@ -231,52 +253,95 @@ for(const x of [-.25,.25]){
  }
 }
 
+// ДВИЖЕНИЕ
+
 let x=0,z=0,angle=0;
-let keys={};
-let cameraMode=false;
-let drag=false;
+let headX=.5,headY=.5;
+let smoothX=.5,smoothY=.5;
+let headFound=false;
+let controlEnabled=true;
 let mouseAngle=0,mouseHeight=0;
+let drag=false;
+let lastDetection=0;
 let lastTime=performance.now();
 
-renderer.domElement.addEventListener('pointerdown',()=>{
- drag=true;
-});
-window.addEventListener('pointerup',()=>drag=false);
+renderer.domElement.addEventListener("pointerdown",()=>drag=true);
+window.addEventListener("pointerup",()=>drag=false);
 
-window.addEventListener('pointermove',e=>{
+window.addEventListener("pointermove",e=>{
  if(drag){
   mouseAngle-=e.movementX*.003;
   mouseHeight=Math.max(-.2,Math.min(.6,mouseHeight+e.movementY*.002));
  }
 });
 
-window.addEventListener('keydown',e=>{
- keys[e.key.toLowerCase()]=true;
-});
-window.addEventListener('keyup',e=>{
- keys[e.key.toLowerCase()]=false;
-});
+// OPENCV.JS
 
-// Камера телефона
+let cvReady=false;
+let cvLoading=false;
+let cvError=null;
+let catCascade=null;
+let cvSrc=null;
+let cvGray=null;
+let cvFaces=null;
+let detectionBusy=false;
 
-const video=$('video');
-const tracker=document.createElement('canvas');
-tracker.width=160;
-tracker.height=120;
+async function loadCascade(){
+ try{
+  $("status").textContent="Загрузка детектора...";
 
-const tc=tracker.getContext('2d',{willReadFrequently:true});
+  const url=
+   "https://raw.githubusercontent.com/austinjoyal/haar-cascade-files/master/haarcascade_frontalcatface.xml";
+
+  const response=await fetch(url);
+  if(!response.ok)throw new Error("Не удалось загрузить модель");
+
+  const buffer=await response.arrayBuffer();
+  const data=new Uint8Array(buffer);
+
+  cv.FS_createDataFile("/", "catface.xml", data, true, false, false);
+
+  catCascade=new cv.CascadeClassifier();
+
+  if(!catCascade.load("catface.xml")){
+   throw new Error("Модель не загрузилась");
+  }
+
+  cvSrc=new cv.Mat();
+  cvGray=new cv.Mat();
+  cvFaces=new cv.RectVector();
+
+  cvReady=true;
+  $("status").textContent="Детектор готов";
+  $("message").textContent="Включи камеру и покажи кота";
+
+ }catch(e){
+  cvError=e.message;
+  $("status").textContent="Ошибка модели";
+  $("message").textContent=e.message;
+ }
+}
+
+window.Module={
+ onRuntimeInitialized(){
+  window.cvReadyEvent=true;
+  loadCascade();
+ }
+};
+
+// КАМЕРА
+
+const video=$("video");
+const overlay=$("overlay");
+const octx=overlay.getContext("2d");
 
 let stream=null;
-let background=null;
-let tracking=false;
-let trackedX=.5,trackedY=.5;
-let sx=.5,sy=.5,motion=0;
 let facing="environment";
 
 async function startCamera(){
  try{
   if(!navigator.mediaDevices?.getUserMedia){
-   throw new Error("Браузер не поддерживает камеру или нужен HTTPS");
+   throw new Error("Нужен HTTPS и поддержка камеры");
   }
 
   if(stream){
@@ -284,8 +349,7 @@ async function startCamera(){
    stream=null;
   }
 
-  tracking=false;
-  background=null;
+  headFound=false;
 
   stream=await navigator.mediaDevices.getUserMedia({
    video:{
@@ -299,142 +363,117 @@ async function startCamera(){
   video.srcObject=stream;
   await video.play();
 
-  $('status').textContent=
+  overlay.width=video.videoWidth;
+  overlay.height=video.videoHeight;
+
+  $("status").textContent=
    facing==="environment"?"Задняя камера":"Фронтальная камера";
 
-  $('message').textContent="Убери кота из кадра и калибруй фон";
-  calibrate();
+  $("message").textContent=cvReady?
+   "Покажи морду кота перед камерой":
+   "Ждём загрузку детектора";
 
  }catch(e){
-  $('message').textContent="Ошибка камеры: "+e.message;
-  $('status').textContent="Ошибка";
+  $("message").textContent="Ошибка камеры: "+e.message;
  }
 }
 
-$('start').onclick=startCamera;
+$("start").onclick=startCamera;
 
-$('switchCamera').onclick=async()=>{
+$("switchCamera").onclick=async()=>{
  facing=facing==="environment"?"user":"environment";
  await startCamera();
 };
 
-function calibrate(){
- if(!stream||video.readyState<2){
-  $('message').textContent="Сначала включи камеру";
-  return;
- }
-
- tc.drawImage(video,0,0,160,120);
- background=tc.getImageData(0,0,160,120).data;
- tracking=true;
-
- $('message').textContent="Фон сохранён. Запускай кота!";
-}
-
-$('calibrate').onclick=calibrate;
-
-$('switch').onclick=()=>{
- cameraMode=!cameraMode;
- $('mode').textContent=cameraMode?"КАМЕРА":"Клавиатура";
- $('switch').textContent="Управление котом: "+(cameraMode?"ВКЛ":"ВЫКЛ");
+$("switchControl").onclick=()=>{
+ controlEnabled=!controlEnabled;
+ $("switchControl").textContent=
+  "Управление: "+(controlEnabled?"ВКЛ":"ВЫКЛ");
 };
 
-function scan(){
- if(!tracking||!background||video.readyState<2)return;
+// ПОИСК КОШАЧЬЕЙ ГОЛОВЫ
 
- tc.drawImage(video,0,0,160,120);
- const frame=tc.getImageData(0,0,160,120).data;
+function detectCat(){
+ if(!cvReady||!stream||video.readyState<2||detectionBusy)return;
 
- let sumX=0,sumY=0,count=0;
+ detectionBusy=true;
 
- for(let yy=8;yy<112;yy+=2){
-  for(let xx=5;xx<155;xx+=2){
-   const i=(yy*160+xx)*4;
+ try{
+  cvSrc=cv.imread(video);
+  cv.cvtColor(cvSrc,cvGray,cv.COLOR_RGBA2GRAY);
 
-   const d=Math.abs(frame[i]-background[i])+
-   Math.abs(frame[i+1]-background[i+1])+
-   Math.abs(frame[i+2]-background[i+2]);
+  cvFaces.delete();
+  cvFaces=new cv.RectVector();
 
-   if(d>114){
-    sumX+=xx;
-    sumY+=yy;
-    count++;
+  cv.equalizeHist(cvGray,cvGray);
+
+  catCascade.detectMultiScale(
+   cvGray,
+   cvFaces,
+   1.1,
+   3,
+   0,
+   new cv.Size(35,35)
+  );
+
+  octx.clearRect(0,0,overlay.width,overlay.height);
+
+  if(cvFaces.size()>0){
+   let best=null;
+   let bestArea=0;
+
+   for(let i=0;i<cvFaces.size();i++){
+    const r=cvFaces.get(i);
+    const area=r.width*r.height;
+
+    if(area>bestArea){
+     bestArea=area;
+     best=r;
+    }
+   }
+
+   if(best){
+    octx.strokeStyle="#a4dc72";
+    octx.lineWidth=5;
+    octx.strokeRect(best.x,best.y,best.width,best.height);
+
+    const cx=(best.x+best.width/2)/overlay.width;
+    const cy=(best.y+best.height/2)/overlay.height;
+
+    smoothX+=(cx-smoothX)*.35;
+    smoothY+=(cy-smoothY)*.35;
+
+    // Видео зеркальное, поэтому X инвертируется
+    headX=1-smoothX;
+    headY=smoothY;
+
+    headFound=true;
+    lastDetection=performance.now();
+
+    $("found").textContent="ДА";
+    $("status").textContent="Голова обнаружена";
    }
   }
- }
 
- motion=count;
+  if(performance.now()-lastDetection>700){
+   headFound=false;
+   $("found").textContent="НЕТ";
+   $("status").textContent="Ищу кота...";
+  }
 
- if(count>15){
-  const cx=sumX/count/160;
-  const cy=sumY/count/120;
+  cvSrc.delete();
+  cvGray.delete();
 
-  sx+=(cx-sx)*.22;
-  sy+=(cy-sy)*.22;
-
-  trackedX=sx;
-  trackedY=sy;
-
-  $('status').textContent="Обнаружено движение";
-  $('motion').textContent=Math.min(100,Math.round(count/40))+"%";
- }else{
-  $('status').textContent="Ожидание движения";
-  $('motion').textContent="0%";
+ }catch(e){
+  $("status").textContent="Ошибка: "+e.message;
+ }finally{
+  detectionBusy=false;
  }
 }
 
-// Сенсорный джойстик
+setInterval(detectCat,350);
 
-const joystick=$('joystick');
-const stick=$('stick');
-
-let joyX=0,joyY=0,joyActive=false;
-
-function moveStick(e){
- const r=joystick.getBoundingClientRect();
- const cx=r.left+r.width/2;
- const cy=r.top+r.height/2;
-
- let dx=e.clientX-cx;
- let dy=e.clientY-cy;
-
- const max=38;
- const len=Math.hypot(dx,dy);
-
- if(len>max){
-  dx=dx/len*max;
-  dy=dy/len*max;
- }
-
- joyX=dx/max;
- joyY=dy/max;
-
- stick.style.left=(36+dx)+"px";
- stick.style.top=(36+dy)+"px";
-}
-
-joystick.addEventListener('pointerdown',e=>{
- joyActive=true;
- joystick.setPointerCapture(e.pointerId);
- moveStick(e);
-});
-
-joystick.addEventListener('pointermove',e=>{
- if(joyActive)moveStick(e);
-});
-
-function stopStick(){
- joyActive=false;
- joyX=0;
- joyY=0;
- stick.style.left="36px";
- stick.style.top="36px";
-}
-
-joystick.addEventListener('pointerup',stopStick);
-joystick.addEventListener('pointercancel',stopStick);
-
-let scanTimer=0;
+// ИГРОВОЙ ЦИКЛ
 
 function animate(now){
  requestAnimationFrame(animate);
@@ -442,36 +481,16 @@ function animate(now){
  const dt=Math.min((now-lastTime)/1000,.04);
  lastTime=now;
 
- let dx=0,dz=0;
+ if(controlEnabled&&headFound){
+  const dx=(headX-.5)*2;
+  const dz=(headY-.5)*2;
 
- if(cameraMode&&tracking&&motion>15){
-  dx=(trackedX-.5)*2;
-  dz=(trackedY-.5)*2;
+  const deadzone=.12;
 
-  if(Math.abs(dx)+Math.abs(dz)>.13){
-   x+=dx*dt*8;
-   z+=dz*dt*8;
-   angle=Math.atan2(dx,dz);
-  }
-
- }else{
-  if(keys.w||keys.arrowup)dz--;
-  if(keys.s||keys.arrowdown)dz++;
-  if(keys.a||keys.arrowleft)dx--;
-  if(keys.d||keys.arrowright)dx++;
-
-  if(joyActive){
-   dx=joyX;
-   dz=joyY;
-  }
-
-  if(dx||dz){
-   const len=Math.hypot(dx,dz);
-   dx/=len;
-   dz/=len;
-
+  if(Math.abs(dx)>deadzone||Math.abs(dz)>deadzone){
    x+=dx*dt*7;
    z+=dz*dt*7;
+
    angle=Math.atan2(dx,dz);
   }
  }
@@ -497,24 +516,23 @@ function animate(now){
 
  camera.lookAt(x,1,z);
 
- $('px').textContent=Math.round(x);
- $('pz').textContent=Math.round(z);
-
- if(now-scanTimer>100){
-  scan();
-  scanTimer=now;
- }
+ $("px").textContent=Math.round(x);
+ $("pz").textContent=Math.round(z);
 
  renderer.render(scene,camera);
 }
 
 requestAnimationFrame(animate);
 
-window.addEventListener('resize',()=>{
+window.addEventListener("resize",()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.25:2));
 });
 </script>
+
+<script async src="https://docs.opencv.org/4.x/opencv.js"></script>
+
 </body>
 </html>
