@@ -3,536 +3,605 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>CatStrike 2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CATSTRIKE 2</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#11151b;color:white;font-family:Arial;overflow:hidden}
-#game{position:fixed;inset:0}
-canvas{display:block}
-#panel{
- position:fixed;z-index:5;top:10px;left:10px;width:205px;
- background:#171e28ee;border:1px solid #414c58;
- border-radius:9px;padding:11px
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    overflow: hidden;
+    background: #171717;
+    color: white;
+    font-family: Arial, sans-serif;
 }
-h2{font-size:16px;color:#a4dc72;margin:0 0 10px}
-.info{font-size:12px;color:#c1cad4;margin:7px 0}
-button{
- width:100%;padding:10px;margin-top:5px;border:0;
- border-radius:6px;background:#a4dc72;font-weight:bold
+#game {
+    position: fixed;
+    inset: 0;
 }
-button.alt{background:#354151;color:white}
-#camera{
- position:fixed;z-index:4;right:10px;top:10px;
- width:210px;background:#171e28;border:1px solid #414c58;
- border-radius:9px;padding:7px
+canvas.game-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
 }
-#camwrap{position:relative;width:100%}
-video{width:100%;display:block;transform:scaleX(-1);border-radius:5px}
-#overlay{
- position:absolute;inset:0;width:100%;height:100%;
- transform:scaleX(-1);pointer-events:none
+#panel {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 5;
+    padding: 12px;
+    width: 245px;
+    background: rgba(15,15,15,.88);
+    border: 1px solid #555;
+    border-radius: 8px;
+    font-size: 13px;
 }
-#status{font-size:11px;color:#a4dc72;padding:5px}
-#cross{
- position:fixed;z-index:2;top:50%;left:50%;width:9px;height:9px;
- border:1px solid white;border-radius:50%;
- transform:translate(-50%,-50%);pointer-events:none
+#panel h2 {
+    margin: 0 0 10px;
+    font-size: 19px;
 }
-#help{
- position:fixed;bottom:12px;left:50%;transform:translateX(-50%);
- background:#171e28dd;padding:10px;border-radius:7px;
- font-size:12px;white-space:nowrap
+#panel p { margin: 6px 0; }
+button {
+    border: 1px solid #777;
+    background: #292929;
+    color: white;
+    padding: 9px 10px;
+    border-radius: 5px;
+    margin: 4px 2px;
+    cursor: pointer;
 }
-@media(max-width:550px){
- #panel{width:155px;padding:7px;top:6px;left:6px}
- h2{font-size:13px}
- .info{font-size:10px;margin:5px 0}
- button{padding:8px;font-size:10px}
- #camera{width:125px;right:6px;top:6px}
- #help{display:none}
+button:active { background: #555; }
+#status {
+    margin-top: 8px;
+    padding: 8px;
+    background: #222;
+    border-radius: 5px;
+    overflow-wrap: anywhere;
+}
+#cameraBox {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    width: 190px;
+    height: 145px;
+    z-index: 5;
+    background: #111;
+    border: 2px solid #777;
+    border-radius: 7px;
+    overflow: hidden;
+}
+#video, #overlay {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+}
+#overlay { pointer-events: none; }
+#help {
+    position: fixed;
+    bottom: 12px;
+    left: 12px;
+    z-index: 4;
+    background: rgba(0,0,0,.65);
+    padding: 9px;
+    border-radius: 5px;
+    font-size: 12px;
+    max-width: 55%;
+}
+@media(max-width:600px) {
+    #panel { width: 205px; font-size: 12px; }
+    #cameraBox { width: 140px; height: 105px; }
+    #help { bottom: 125px; max-width: 65%; }
 }
 </style>
 </head>
-<body>
 
+<body>
 <div id="game"></div>
-<div id="cross"></div>
 
 <div id="panel">
-<h2>🐈 CATSTRIKE 2</h2>
-<div class="info">Карта: SANDSTONE</div>
-<div class="info">Режим: <b id="mode">Голова кота</b></div>
-<div class="info">X: <b id="px">0</b></div>
-<div class="info">Z: <b id="pz">0</b></div>
-<div class="info">Распознавание: <b id="found">НЕТ</b></div>
-<button id="start">Включить камеру</button>
-<button class="alt" id="switchCamera">Сменить камеру</button>
-<button class="alt" id="switchControl">Управление: ВКЛ</button>
-<div class="info" id="message">Ожидание запуска</div>
+    <h2>🐈 CATSTRIKE 2</h2>
+    <p>Карта: SANDSTONE</p>
+    <p>Режим: Голова кота</p>
+    <p>X: <span id="posX">0</span></p>
+    <p>Z: <span id="posZ">0</span></p>
+    <p>Распознавание: <b id="recognition">НЕТ</b></p>
+
+    <button id="startCamera">Включить камеру</button>
+    <button id="switchCamera">Сменить камеру</button>
+    <button id="toggleControl">Управление: ВКЛ</button>
+
+    <div id="status">Ожидание запуска</div>
 </div>
 
-<div id="camera">
-<div class="info">РАСПОЗНАВАНИЕ КОТА</div>
-<div id="camwrap">
-<video id="video" autoplay muted playsinline></video>
-<canvas id="overlay"></canvas>
-</div>
-<div id="status">Камера выключена</div>
+<div id="cameraBox">
+    <video id="video" autoplay muted playsinline></video>
+    <canvas id="overlay"></canvas>
 </div>
 
-<div id="help">Перемещай голову кота перед камерой</div>
+<div id="help">
+    Перемещай голову кота перед камерой.<br>
+    Влево / вправо — поворот.<br>
+    Вверх / вниз — движение.
+</div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<!-- Скрытый Canvas: OpenCV обрабатывает именно его -->
+<canvas id="cameraCanvas" width="320" height="240" hidden></canvas>
 
 <script>
-const $=id=>document.getElementById(id);
+/* -------------------- THREE.JS -------------------- */
 
-// THREE.JS
+const threeScript = document.createElement("script");
+threeScript.src = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js";
 
-const mobile=matchMedia("(max-width:700px)").matches;
+threeScript.onload = initGame;
+document.head.appendChild(threeScript);
 
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9eaaa8);
-scene.fog=new THREE.Fog(0x9eaaa8,35,90);
+let scene, camera, renderer;
+let player;
+let lastTime = 0;
 
-const renderer=new THREE.WebGLRenderer({
- antialias:!mobile,
- powerPreference:"high-performance"
-});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.25:2));
-renderer.shadowMap.enabled=!mobile;
-$("game").appendChild(renderer.domElement);
+let controlEnabled = true;
+let headDetected = false;
+let headX = 0;
+let headY = 0;
+let lastDetection = 0;
 
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,150);
+function initGame() {
+    const container = document.getElementById("game");
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x62605a,2));
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x91a4ad);
+    scene.fog = new THREE.Fog(0x91a4ad, 25, 75);
 
-const sun=new THREE.DirectionalLight(0xffe5c1,2.5);
-sun.position.set(-15,25,10);
-sun.castShadow=!mobile;
-scene.add(sun);
+    camera = new THREE.PerspectiveCamera(
+        70,
+        innerWidth / innerHeight,
+        0.1,
+        150
+    );
 
-const mat=c=>new THREE.MeshStandardMaterial({color:c});
-const wall=mat(0xb99b79);
-const dark=mat(0x76634f);
-const ground=mat(0x77796e);
-const road=mat(0x696d69);
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.domElement.className = "game-canvas";
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
 
-function box(x,y,z,w,h,d,m){
- const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
- o.position.set(x,y+h/2,z);
- o.castShadow=!mobile;
- o.receiveShadow=!mobile;
- scene.add(o);
+    const light = new THREE.HemisphereLight(0xffffff, 0x555044, 2);
+    scene.add(light);
+
+    const sun = new THREE.DirectionalLight(0xffffff, 2);
+    sun.position.set(10, 20, 10);
+    scene.add(sun);
+
+    createMap();
+    createPlayer();
+
+    camera.position.set(0, 4, 7);
+    camera.lookAt(0, 1, 0);
+
+    addEventListener("resize", resizeGame);
+    requestAnimationFrame(animate);
 }
 
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(65,65),ground);
-floor.rotation.x=-Math.PI/2;
-scene.add(floor);
-
-function path(x,z,w,d){
- const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),road);
- o.rotation.x=-Math.PI/2;
- o.position.set(x,.015,z);
- scene.add(o);
+function createMaterial(color) {
+    return new THREE.MeshStandardMaterial({ color });
 }
 
-path(0,0,8,65);
-path(0,0,65,8);
-path(-12,0,8,35);
-path(12,0,8,35);
-path(0,-13,35,7);
-path(0,13,35,7);
-
-box(-20,0,-19,12,7,10,wall);
-box(-20,7,-19,12,1,10,dark);
-box(-20,0,-11,8,5,5,dark);
-
-box(-20,0,14,10,5,10,wall);
-box(-20,5,14,11,.7,11,dark);
-box(-11,0,14,4,3,8,dark);
-
-box(19,0,-19,10,6,11,wall);
-box(19,6,-19,10,.8,11,dark);
-box(19,0,-7,8,4,5,dark);
-
-box(20,0,19,11,6,10,wall);
-box(20,6,19,11,1,10,dark);
-box(11,0,19,5,4,7,dark);
-
-box(-8,0,-8,4,3,4,dark);
-box(8,0,-8,4,3,4,dark);
-box(-8,0,8,4,3,4,dark);
-box(8,0,8,4,3,4,dark);
-
-box(-14,0,-3,5,3,3,wall);
-box(-11,0,1,3,3,5,wall);
-box(-15,0,5,5,3,3,wall);
-
-for(let x=-4;x<=4;x+=4){
- for(let z=-4;z<=4;z+=4){
-  const p=new THREE.Mesh(
-   new THREE.CylinderGeometry(.65,.75,4,12),wall
-  );
-  p.position.set(x,2,z);
-  scene.add(p);
- }
+function makeBox(x, y, z, sx, sy, sz, color) {
+    const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(sx, sy, sz),
+        createMaterial(color)
+    );
+    mesh.position.set(x, y, z);
+    scene.add(mesh);
+    return mesh;
 }
 
-for(let i=0;i<55;i++){
- const stone=new THREE.Mesh(
-  new THREE.BoxGeometry(1,.35,1),dark
- );
- stone.position.set(Math.sin(i*45)*27,.17,Math.cos(i*27)*27);
- scene.add(stone);
+function createMap() {
+    // Пол
+    makeBox(0, -0.25, 0, 45, 0.5, 45, 0xb4a080);
+
+    // Стены карты
+    makeBox(0, 2, -22, 45, 4, 1, 0xb69b75);
+    makeBox(0, 2, 22, 45, 4, 1, 0xb69b75);
+    makeBox(-22, 2, 0, 1, 4, 45, 0xb69b75);
+    makeBox(22, 2, 0, 1, 4, 45, 0xb69b75);
+
+    // Центральные укрытия
+    makeBox(-7, 1, -5, 5, 2, 2, 0x947653);
+    makeBox(7, 1, 5, 5, 2, 2, 0x947653);
+    makeBox(0, 1, -12, 7, 2, 2, 0xa58a67);
+    makeBox(0, 1, 12, 7, 2, 2, 0xa58a67);
+
+    // Ящики
+    makeBox(-12, 0.8, 5, 2, 1.6, 2, 0x805b38);
+    makeBox(12, 0.8, -5, 2, 1.6, 2, 0x805b38);
+    makeBox(-4, 0.7, 10, 1.5, 1.4, 1.5, 0x805b38);
+    makeBox(4, 0.7, -10, 1.5, 1.4, 1.5, 0x805b38);
+
+    // Дополнительные стены и колонны
+    makeBox(-15, 1.5, -12, 2, 3, 5, 0xc0a782);
+    makeBox(15, 1.5, 12, 2, 3, 5, 0xc0a782);
+    makeBox(-12, 1.5, -17, 4, 3, 1, 0xa58a67);
+    makeBox(12, 1.5, 17, 4, 3, 1, 0xa58a67);
 }
 
-function marker(letter,x,z,color){
- const group=new THREE.Group();
- const pole=new THREE.Mesh(
-  new THREE.CylinderGeometry(.08,.08,3,8),mat(0xffffff)
- );
- pole.position.y=1.5;
- group.add(pole);
+function createPlayer() {
+    player = new THREE.Group();
 
- const c=document.createElement("canvas");
- c.width=128;c.height=128;
- const ctx=c.getContext("2d");
- ctx.fillStyle=color;
- ctx.beginPath();
- ctx.arc(64,64,58,0,Math.PI*2);
- ctx.fill();
- ctx.fillStyle="white";
- ctx.font="bold 80px Arial";
- ctx.textAlign="center";
- ctx.textBaseline="middle";
- ctx.fillText(letter,64,66);
+    const body = new THREE.Mesh(
+        new THREE.SphereGeometry(0.55, 16, 12),
+        createMaterial(0x777777)
+    );
+    body.position.y = 0.75;
+    body.scale.set(1, 0.8, 1.2);
+    player.add(body);
 
- const sprite=new THREE.Sprite(
-  new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)})
- );
- sprite.position.y=4;
- sprite.scale.set(2,2,1);
- group.add(sprite);
- group.position.set(x,0,z);
- scene.add(group);
-}
+    const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.4, 16, 12),
+        createMaterial(0x999999)
+    );
+    head.position.set(0, 1.45, -0.2);
+    player.add(head);
 
-marker("A",20,-19,"#c84d43");
-marker("B",20,19,"#d19a42");
-
-// ИГРОВОЙ КОТ
-
-const cat=new THREE.Group();
-scene.add(cat);
-
-const fur=mat(0x30343a);
-const pink=mat(0xd98a91);
-
-function part(g,m,x,y,z){
- const o=new THREE.Mesh(g,m);
- o.position.set(x,y,z);
- cat.add(o);
- return o;
-}
-
-part(new THREE.BoxGeometry(.8,.65,1.25),fur,0,.75,0);
-part(new THREE.SphereGeometry(.48,16,12),fur,0,1.3,-.48);
-part(new THREE.SphereGeometry(.09,12,12),mat(0xdddddd),-.18,1.38,-.88);
-part(new THREE.SphereGeometry(.09,12,12),mat(0xdddddd),.18,1.38,-.88);
-part(new THREE.ConeGeometry(.2,.4,4),fur,-.3,1.75,-.65);
-part(new THREE.ConeGeometry(.2,.4,4),fur,.3,1.75,-.65);
-part(new THREE.SphereGeometry(.08,10,10),pink,0,1.25,-.94);
-
-const legs=[];
-for(const x of [-.25,.25]){
- for(const z of [-.35,.4]){
-  legs.push(part(new THREE.BoxGeometry(.19,.5,.2),fur,x,.32,z));
- }
-}
-
-// ДВИЖЕНИЕ
-
-let x=0,z=0,angle=0;
-let headX=.5,headY=.5;
-let smoothX=.5,smoothY=.5;
-let headFound=false;
-let controlEnabled=true;
-let mouseAngle=0,mouseHeight=0;
-let drag=false;
-let lastDetection=0;
-let lastTime=performance.now();
-
-renderer.domElement.addEventListener("pointerdown",()=>drag=true);
-window.addEventListener("pointerup",()=>drag=false);
-
-window.addEventListener("pointermove",e=>{
- if(drag){
-  mouseAngle-=e.movementX*.003;
-  mouseHeight=Math.max(-.2,Math.min(.6,mouseHeight+e.movementY*.002));
- }
-});
-
-// OPENCV.JS
-
-let cvReady=false;
-let cvLoading=false;
-let cvError=null;
-let catCascade=null;
-let cvSrc=null;
-let cvGray=null;
-let cvFaces=null;
-let detectionBusy=false;
-
-async function loadCascade(){
- try{
-  $("status").textContent="Загрузка детектора...";
-
-  const url=
-   "https://raw.githubusercontent.com/austinjoyal/haar-cascade-files/master/haarcascade_frontalcatface.xml";
-
-  const response=await fetch(url);
-  if(!response.ok)throw new Error("Не удалось загрузить модель");
-
-  const buffer=await response.arrayBuffer();
-  const data=new Uint8Array(buffer);
-
-  cv.FS_createDataFile("/", "catface.xml", data, true, false, false);
-
-  catCascade=new cv.CascadeClassifier();
-
-  if(!catCascade.load("catface.xml")){
-   throw new Error("Модель не загрузилась");
-  }
-
-  cvSrc=new cv.Mat();
-  cvGray=new cv.Mat();
-  cvFaces=new cv.RectVector();
-
-  cvReady=true;
-  $("status").textContent="Детектор готов";
-  $("message").textContent="Включи камеру и покажи кота";
-
- }catch(e){
-  cvError=e.message;
-  $("status").textContent="Ошибка модели";
-  $("message").textContent=e.message;
- }
-}
-
-window.Module={
- onRuntimeInitialized(){
-  window.cvReadyEvent=true;
-  loadCascade();
- }
-};
-
-// КАМЕРА
-
-const video=$("video");
-const overlay=$("overlay");
-const octx=overlay.getContext("2d");
-
-let stream=null;
-let facing="environment";
-
-async function startCamera(){
- try{
-  if(!navigator.mediaDevices?.getUserMedia){
-   throw new Error("Нужен HTTPS и поддержка камеры");
-  }
-
-  if(stream){
-   stream.getTracks().forEach(t=>t.stop());
-   stream=null;
-  }
-
-  headFound=false;
-
-  stream=await navigator.mediaDevices.getUserMedia({
-   video:{
-    facingMode:{ideal:facing},
-    width:{ideal:640},
-    height:{ideal:480}
-   },
-   audio:false
-  });
-
-  video.srcObject=stream;
-  await video.play();
-
-  overlay.width=video.videoWidth;
-  overlay.height=video.videoHeight;
-
-  $("status").textContent=
-   facing==="environment"?"Задняя камера":"Фронтальная камера";
-
-  $("message").textContent=cvReady?
-   "Покажи морду кота перед камерой":
-   "Ждём загрузку детектора";
-
- }catch(e){
-  $("message").textContent="Ошибка камеры: "+e.message;
- }
-}
-
-$("start").onclick=startCamera;
-
-$("switchCamera").onclick=async()=>{
- facing=facing==="environment"?"user":"environment";
- await startCamera();
-};
-
-$("switchControl").onclick=()=>{
- controlEnabled=!controlEnabled;
- $("switchControl").textContent=
-  "Управление: "+(controlEnabled?"ВКЛ":"ВЫКЛ");
-};
-
-// ПОИСК КОШАЧЬЕЙ ГОЛОВЫ
-
-function detectCat(){
- if(!cvReady||!stream||video.readyState<2||detectionBusy)return;
-
- detectionBusy=true;
-
- try{
-  cvSrc=cv.imread(video);
-  cv.cvtColor(cvSrc,cvGray,cv.COLOR_RGBA2GRAY);
-
-  cvFaces.delete();
-  cvFaces=new cv.RectVector();
-
-  cv.equalizeHist(cvGray,cvGray);
-
-  catCascade.detectMultiScale(
-   cvGray,
-   cvFaces,
-   1.1,
-   3,
-   0,
-   new cv.Size(35,35)
-  );
-
-  octx.clearRect(0,0,overlay.width,overlay.height);
-
-  if(cvFaces.size()>0){
-   let best=null;
-   let bestArea=0;
-
-   for(let i=0;i<cvFaces.size();i++){
-    const r=cvFaces.get(i);
-    const area=r.width*r.height;
-
-    if(area>bestArea){
-     bestArea=area;
-     best=r;
+    // Ушки
+    for (const x of [-0.25, 0.25]) {
+        const ear = new THREE.Mesh(
+            new THREE.ConeGeometry(0.13, 0.35, 4),
+            createMaterial(0x777777)
+        );
+        ear.position.set(x, 1.8, -0.2);
+        player.add(ear);
     }
-   }
 
-   if(best){
-    octx.strokeStyle="#a4dc72";
-    octx.lineWidth=5;
-    octx.strokeRect(best.x,best.y,best.width,best.height);
+    // Хвост
+    const tail = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.07, 0.11, 0.8, 8),
+        createMaterial(0x666666)
+    );
+    tail.position.set(0, 0.9, 0.65);
+    tail.rotation.x = -0.8;
+    player.add(tail);
 
-    const cx=(best.x+best.width/2)/overlay.width;
-    const cy=(best.y+best.height/2)/overlay.height;
-
-    smoothX+=(cx-smoothX)*.35;
-    smoothY+=(cy-smoothY)*.35;
-
-    // Видео зеркальное, поэтому X инвертируется
-    headX=1-smoothX;
-    headY=smoothY;
-
-    headFound=true;
-    lastDetection=performance.now();
-
-    $("found").textContent="ДА";
-    $("status").textContent="Голова обнаружена";
-   }
-  }
-
-  if(performance.now()-lastDetection>700){
-   headFound=false;
-   $("found").textContent="НЕТ";
-   $("status").textContent="Ищу кота...";
-  }
-
-  cvSrc.delete();
-  cvGray.delete();
-
- }catch(e){
-  $("status").textContent="Ошибка: "+e.message;
- }finally{
-  detectionBusy=false;
- }
+    player.position.set(0, 0, 16);
+    scene.add(player);
 }
 
-setInterval(detectCat,350);
+function animate(time) {
+    requestAnimationFrame(animate);
 
-// ИГРОВОЙ ЦИКЛ
+    const dt = Math.min((time - lastTime) / 1000 || 0, 0.05);
+    lastTime = time;
 
-function animate(now){
- requestAnimationFrame(animate);
+    if (player && controlEnabled && headDetected) {
+        const now = Date.now();
 
- const dt=Math.min((now-lastTime)/1000,.04);
- lastTime=now;
+        // Если распознавание давно не обновлялось — остановка
+        if (now - lastDetection > 1300) {
+            headDetected = false;
+        } else {
+            // Положение головы относительно центра камеры
+            const turn = THREE.MathUtils.clamp(
+                (headX - 0.5) * 2.5, -1, 1
+            );
 
- if(controlEnabled&&headFound){
-  const dx=(headX-.5)*2;
-  const dz=(headY-.5)*2;
+            const forward = THREE.MathUtils.clamp(
+                (0.5 - headY) * 2.5, -1, 1
+            );
 
-  const deadzone=.12;
+            // Поворот
+            player.rotation.y -= turn * dt * 1.8;
 
-  if(Math.abs(dx)>deadzone||Math.abs(dz)>deadzone){
-   x+=dx*dt*7;
-   z+=dz*dt*7;
+            // Движение вперёд / назад
+            const speed = 5;
+            const direction = new THREE.Vector3(
+                -Math.sin(player.rotation.y),
+                0,
+                -Math.cos(player.rotation.y)
+            );
 
-   angle=Math.atan2(dx,dz);
-  }
- }
+            player.position.addScaledVector(
+                direction,
+                forward * speed * dt
+            );
 
- x=THREE.MathUtils.clamp(x,-28,28);
- z=THREE.MathUtils.clamp(z,-28,28);
+            // Ограничение карты
+            player.position.x = THREE.MathUtils.clamp(
+                player.position.x, -19, 19
+            );
+            player.position.z = THREE.MathUtils.clamp(
+                player.position.z, -19, 19
+            );
+        }
+    }
 
- cat.position.set(x,0,z);
- cat.rotation.y=angle;
+    if (player && camera) {
+        const behind = new THREE.Vector3(
+            Math.sin(player.rotation.y) * 5,
+            3.2,
+            Math.cos(player.rotation.y) * 5
+        );
 
- const t=now*.009;
- legs.forEach((l,i)=>{
-  l.rotation.x=Math.sin(t+i*Math.PI)*.35;
- });
+        camera.position.lerp(
+            player.position.clone().add(behind),
+            0.08
+        );
 
- const cx=x+Math.sin(mouseAngle)*9;
- const cz=z+Math.cos(mouseAngle)*9;
+        camera.lookAt(
+            player.position.x,
+            player.position.y + 1,
+            player.position.z
+        );
 
- camera.position.lerp(
-  new THREE.Vector3(cx,5+mouseHeight*5,cz),
-  .08
- );
+        document.getElementById("posX").textContent =
+            player.position.x.toFixed(1);
 
- camera.lookAt(x,1,z);
+        document.getElementById("posZ").textContent =
+            player.position.z.toFixed(1);
+    }
 
- $("px").textContent=Math.round(x);
- $("pz").textContent=Math.round(z);
-
- renderer.render(scene,camera);
+    renderer.render(scene, camera);
 }
 
-requestAnimationFrame(animate);
+function resizeGame() {
+    if (!camera || !renderer) return;
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+}
 
-window.addEventListener("resize",()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
- renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.25:2));
-});
+/* -------------------- КАМЕРА -------------------- */
+
+const video = document.getElementById("video");
+const overlay = document.getElementById("overlay");
+const overlayCtx = overlay.getContext("2d");
+
+const cameraCanvas = document.getElementById("cameraCanvas");
+const cameraCtx = cameraCanvas.getContext("2d");
+
+let stream = null;
+let facingMode = "environment";
+
+async function startCamera() {
+    try {
+        stopCamera();
+
+        document.getElementById("status").textContent =
+            "Запрашиваю доступ к камере...";
+
+        stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: { ideal: facingMode },
+                width: { ideal: 640 },
+                height: { ideal: 480 }
+            },
+            audio: false
+        });
+
+        video.srcObject = stream;
+
+        await new Promise(resolve => {
+            video.onloadedmetadata = resolve;
+        });
+
+        await video.play();
+
+        overlay.width = video.videoWidth;
+        overlay.height = video.videoHeight;
+
+        document.getElementById("status").textContent =
+            "Камера включена. Ищу кота...";
+
+    } catch (error) {
+        document.getElementById("status").textContent =
+            "Ошибка камеры: " + error.message;
+    }
+}
+
+function stopCamera() {
+    if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+    }
+
+    video.srcObject = null;
+    headDetected = false;
+    document.getElementById("recognition").textContent = "НЕТ";
+}
+
+document.getElementById("startCamera").onclick = startCamera;
+
+document.getElementById("switchCamera").onclick = async () => {
+    facingMode = facingMode === "environment" ? "user" : "environment";
+    await startCamera();
+};
+
+document.getElementById("toggleControl").onclick = () => {
+    controlEnabled = !controlEnabled;
+
+    document.getElementById("toggleControl").textContent =
+        "Управление: " + (controlEnabled ? "ВКЛ" : "ВЫКЛ");
+
+    if (!controlEnabled) headDetected = false;
+};
+
+/* -------------------- OPENCV -------------------- */
+
+let cvReady = false;
+let catCascade = null;
+let detecting = false;
+
+window.Module = {
+    onRuntimeInitialized() {
+        loadCatModel();
+    }
+};
+
+const cvScript = document.createElement("script");
+cvScript.src = "https://docs.opencv.org/4.x/opencv.js";
+cvScript.async = true;
+document.head.appendChild(cvScript);
+
+async function loadCatModel() {
+    const status = document.getElementById("status");
+
+    try {
+        status.textContent = "Загружаю модель распознавания кота...";
+
+        const response = await fetch(
+            "https://raw.githubusercontent.com/austinjoyal/haar-cascade-files/master/haarcascade_frontalcatface.xml"
+        );
+
+        if (!response.ok) {
+            throw new Error("Не удалось загрузить модель");
+        }
+
+        const xmlText = await response.text();
+
+        const data = new TextEncoder().encode(xmlText);
+
+        cv.FS_createDataFile(
+            "/",
+            "catface.xml",
+            data,
+            true,
+            false,
+            false
+        );
+
+        catCascade = new cv.CascadeClassifier();
+
+        const loaded = catCascade.load("catface.xml");
+
+        if (!loaded || catCascade.empty()) {
+            throw new Error("Модель не загрузилась");
+        }
+
+        cvReady = true;
+
+        status.textContent =
+            "Распознавание готово. Включи камеру.";
+
+        setInterval(detectCat, 500);
+
+    } catch (error) {
+        status.textContent = "Ошибка модели: " + error.message;
+    }
+}
+
+/* -------------------- РАСПОЗНАВАНИЕ ГОЛОВЫ -------------------- */
+
+function detectCat() {
+    if (!cvReady || !catCascade || !stream || !video.videoWidth) return;
+    if (detecting) return;
+
+    detecting = true;
+
+    let src = null;
+    let gray = null;
+    let faces = null;
+
+    try {
+        // Уменьшаем изображение для более быстрой работы
+        const w = 320;
+        const h = 240;
+
+        cameraCanvas.width = w;
+        cameraCanvas.height = h;
+
+        // Зеркальное изображение, как в окне камеры
+        cameraCtx.save();
+        cameraCtx.translate(w, 0);
+        cameraCtx.scale(-1, 1);
+        cameraCtx.drawImage(video, 0, 0, w, h);
+        cameraCtx.restore();
+
+        // ВАЖНО: OpenCV получает Canvas, а не video
+        src = cv.imread(cameraCanvas);
+
+        gray = new cv.Mat();
+        faces = new cv.RectVector();
+
+        cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY);
+        cv.equalizeHist(gray, gray);
+
+        catCascade.detectMultiScale(
+            gray,
+            faces,
+            1.1,
+            4,
+            0,
+            new cv.Size(30, 30),
+            new cv.Size(220, 220)
+        );
+
+        overlayCtx.clearRect(
+            0, 0, overlay.width, overlay.height
+        );
+
+        if (faces.size() > 0) {
+            // Выбираем самое большое найденное лицо
+            let best = faces.get(0);
+
+            for (let i = 1; i < faces.size(); i++) {
+                const face = faces.get(i);
+
+                if (face.width * face.height >
+                    best.width * best.height) {
+                    best = face;
+                }
+            }
+
+            const scaleX = overlay.width / w;
+            const scaleY = overlay.height / h;
+
+            const x = best.x * scaleX;
+            const y = best.y * scaleY;
+            const fw = best.width * scaleX;
+            const fh = best.height * scaleY;
+
+            overlayCtx.strokeStyle = "#00ff66";
+            overlayCtx.lineWidth = 4;
+            overlayCtx.strokeRect(x, y, fw, fh);
+
+            // Координаты центра морды кота
+            headX = (best.x + best.width / 2) / w;
+            headY = (best.y + best.height / 2) / h;
+
+            headDetected = true;
+            lastDetection = Date.now();
+
+            document.getElementById("recognition").textContent =
+                "ДА";
+
+            document.getElementById("status").textContent =
+                "Кот найден! Управление активно.";
+        } else {
+            headDetected = false;
+
+            document.getElementById("recognition").textContent =
+                "НЕТ";
+
+            document.getElementById("status").textContent =
+                "Ищу голову кота...";
+        }
+
+    } catch (error) {
+        headDetected = false;
+
+        document.getElementById("status").textContent =
+            "Ошибка распознавания: " + error.message;
+
+    } finally {
+        if (src) src.delete();
+        if (gray) gray.delete();
+        if (faces) faces.delete();
+
+        detecting = false;
+    }
+}
 </script>
-
-<script async src="https://docs.opencv.org/4.x/opencv.js"></script>
-
 </body>
 </html>
